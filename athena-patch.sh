@@ -25,7 +25,7 @@
 set -u
 
 PATCH_VERSION="0.0.6"
-TESTED_KEENKIT="2.9.5"
+TESTED_KEENKIT="2.9.5 2.10.1"
 
 # ATHENA_ROOT — только для тестов, на роутере пусто.
 ROOT="${ATHENA_ROOT:-}"
