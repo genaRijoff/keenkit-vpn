@@ -1,11 +1,7 @@
 name: CI
 on: [push, pull_request]
-env:
-  # KeenKit не хранится в репозитории (лицензия «All Rights Reserved») — скачивается по закреплённому коммиту
-  KEENKIT_COMMIT: c9cd6b66327b03afebabfd15541fdd7337722311  # 2.9.5
-  KEENKIT_SHA256: 6e96bbcf0d2df11d0e4212f5e3ba1660549c8056c8e8008b09a6cf409e075ada
 jobs:
-  test:
+  launcher:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -17,9 +13,28 @@ jobs:
         run: TEST_SH="busybox sh" sh tests/run.sh
       - name: keenkit-vpn (dash)
         run: TEST_SH=dash sh tests/run.sh
-      - name: Fetch KeenKit 2.9.5
+
+  athena:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # KeenKit не хранится в репозитории (лицензия «All Rights Reserved») — скачивается по закреплённому коммиту
+        include:
+          - version: "2.9.5"
+            commit: c9cd6b66327b03afebabfd15541fdd7337722311
+            sha256: 6e96bbcf0d2df11d0e4212f5e3ba1660549c8056c8e8008b09a6cf409e075ada
+          - version: "2.10.1"
+            commit: 1dff3af3e835845efaca04bc58751560ddada1da
+            sha256: a033980bd03a8088b684919940074515ad070af20c7d2fa7d6332c493d621932
+    name: athena-patch (KeenKit ${{ matrix.version }})
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install busybox
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq busybox
+      - name: Fetch KeenKit ${{ matrix.version }}
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/keenkit.sh" "https://raw.githubusercontent.com/spatiumstas/KeenKit/$KEENKIT_COMMIT/keenkit.sh"
-          echo "$KEENKIT_SHA256  $RUNNER_TEMP/keenkit.sh" | sha256sum -c -
+          curl -fsSL -o "$RUNNER_TEMP/keenkit.sh" "https://raw.githubusercontent.com/spatiumstas/KeenKit/${{ matrix.commit }}/keenkit.sh"
+          echo "${{ matrix.sha256 }}  $RUNNER_TEMP/keenkit.sh" | sha256sum -c -
       - name: athena-patch (busybox sh)
         run: KEENKIT_SRC="$RUNNER_TEMP/keenkit.sh" busybox sh tests/athena.sh

@@ -60,11 +60,11 @@ keenkit --vpn-help       справка
 Пример `keenkit --check`:
 
 ```
-keenkit-vpn 0.0.9
+keenkit-vpn 0.0.10
 Прошивки (Афина): https://osvault.project-athens.com
 KeenBOOT (Стас): https://spatiumstas.github.io/KeenKit
 KeenKit: 2.9.5 OK
-Athena-патч: 0.0.5 (п.9 -> Athena, https://osvault.project-athens.com/files/athena), возврат после обновления KeenKit: вкл
+Athena-патч: 0.0.6 (п.9 -> Athena, https://osvault.project-athens.com/files/athena), возврат после обновления KeenKit: вкл
 KeenKit.conf: OK
 Порядок каналов: напрямую -> nwg0 -> nwg1 -> awg0
 Последний удачный: nwg0
@@ -102,7 +102,7 @@ nwg0 (y.y.y.y): KeenBOOT OK, прошивки OK
 
 ## Совместимость
 
-Лаунчер опирается на внутренности KeenKit: `ota_path="/files/keenboot/..."` и формат `KeenKit.conf`. `keenkit --check` проверяет оба маркера. Проверенные версии KeenKit: 2.9.1–2.9.5.
+Лаунчер опирается на внутренности KeenKit: `ota_path="/files/keenboot/..."` и формат `KeenKit.conf`. `keenkit --check` проверяет оба маркера. Проверенные версии KeenKit: 2.9.1–2.9.5, 2.10.1.
 
 Ограничение: DNS резолвится через роутер, а не через туннель.
 

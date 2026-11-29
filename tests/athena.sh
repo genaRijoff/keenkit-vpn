@@ -141,10 +141,11 @@ extract() { # extract <файл> <функция...>
 
 W=$(mktemp -d)
 export W
-extract "$REF/opt/keenkit.sh" ota_update parse_bootloader_version print_list_with_highlight >"$W/patched_funcs.sh"
+# read_choice есть с KeenKit 2.10 (в 2.9.x не найдётся — это нормально)
+extract "$REF/opt/keenkit.sh" ota_update parse_bootloader_version print_list_with_highlight read_choice >"$W/patched_funcs.sh"
 PATCHED_KK="$W/patched_keenkit.sh"
 cp "$REF/opt/keenkit.sh" "$PATCHED_KK"
-extract "$SRC" ota_update parse_bootloader_version print_list_with_highlight >"$W/orig_funcs.sh"
+extract "$SRC" ota_update parse_bootloader_version print_list_with_highlight read_choice >"$W/orig_funcs.sh"
 rm -rf "$REF"
 
 cat >"$W/harness.sh" <<'EOF'
@@ -154,6 +155,7 @@ STORAGE_DIR="$W/storage" TMP_DIR="$W/tmpd"
 mkdir -p "$STORAGE_DIR" "$TMP_DIR"
 D="https://osv"
 check_host() { :; }
+get_host() { :; }
 packages_checker() { :; }
 get_architecture() { echo "$ARCH"; }
 is_uboot_writable() { :; }
@@ -170,7 +172,7 @@ print_message() { printf '%s\n' "$1"; }
 get_internal_storage_size() { echo 100; }
 show_progress() { :; }
 ota_cleanup() { :; }
-uboot_write_aarch64() { echo "WRITE_AARCH64 $1"; }
+uboot_write_aarch64() { echo "WRITE_AARCH64 ${1##*/}"; }
 perform_dd() { echo "DD $1 $2"; }
 update_firmware_block() { echo "FIRMWARE $1"; }
 reboot() { echo "REBOOT"; }
@@ -178,18 +180,23 @@ dir() { printf '<a href="../">..</a>'; for x in "$@"; do printf '<a href="%s">%s
 ota_request() {
   url="$1"
   shift
-  echo "$url $*" >>"$W/log"
-  case "$*" in
-  -I) printf 'HTTP/2 200\r\ncontent-length: 3\r\n'; return ;;
-  --output*)
-    out="$2"
+  # KeenKit 2.10 качает в mktemp-папку keenkit.XXXXXX — в журнале имя приводится к одному виду
+  echo "$url $*" | sed 's|/keenkit\.[A-Za-z0-9]\{6\}/|/keenkit.TMP/|' >>"$W/log"
+  out=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+    -I) printf 'HTTP/2 200\r\ncontent-length: 3\r\n'; return ;;
+    --output) out="$2"; shift ;;
+    esac
+    shift
+  done
+  if [ -n "$out" ]; then
     case "$url" in
     */md5sum) printf '%s  %s\n' "$(printf IMG | md5sum | cut -d' ' -f1)" "$FILE" >"$out" ;;
     *) printf IMG >"$out" ;;
     esac
     return
-    ;;
-  esac
+  fi
   case "$url" in
   "$D/files/athena") dir Cudy_TR3000/ Xiaomi_AX3000T/ Multi_TR3000/ CMCC_RAX3000M/ Athena_UART.zip md5sum ;;
   "$D/files/athena/CMCC_RAX3000M/") dir r41/ ;;
@@ -212,6 +219,7 @@ ota_request() {
 }
 . "$FUNCS"
 ota_update "$MODE"
+echo "RETURN $?"
 EOF
 
 flow() { # flow <funcs> <mode> <arch> <device> <ввод>
@@ -236,7 +244,7 @@ has "предупреждение KeenKit о загрузчике" "$out" "Об�
 hasnt "без YES-запроса для своей модели" "$out" "не совпадает с моделью"
 hasnt "n — запись не выполнена" "$out" "WRITE_AARCH64"
 out=$(flow "$P" athena aarch64 TR3000 '1\n1\ny\n')
-has "y — запись Athena через keenboot_writer" "$out" "WRITE_AARCH64 $W/storage/Athena_Cudy_TR3000_r41.bin"
+has "y — запись Athena через keenboot_writer" "$out" "WRITE_AARCH64 Athena_Cudy_TR3000_r41.bin"
 has "y — сообщение об успехе" "$out" "Загрузчик успешно обновлён"
 out=$(flow "$P" athena mipsel TR3000 '1\n')
 has "mipsel: п.9 недоступен" "$out" "Athena доступна только для MT7981 (aarch64)"
@@ -252,7 +260,9 @@ out=$(flow "$P" athena aarch64 TR3000 '3\n9\nx\n1\n1\nn\n')
 has "неверный номер версии -> повтор" "$out" "Неверный выбор. Выберите от 1 до 2."
 has "после повтора выбрана r40" "$(cat "$W/log")" "https://osv/files/athena/Multi_TR3000/r40/ "
 out=$(flow "$P" athena aarch64 TR3000 '3\n00\n')
-has "00 в выборе версии -> главное меню" "$out" "MAIN_MENU"
+has "00 в выборе версии -> назад в главное меню" "$out" "RETURN 1"
+hasnt "00 в выборе версии: без рекурсии main_menu" "$out" "MAIN_MENU"
+hasnt "00 в выборе версии: без загрузки" "$(cat "$W/log")" "--output"
 
 echo "== защита модели (п.9)"
 out=$(flow "$P" athena aarch64 TR3000 '2\nno\n')

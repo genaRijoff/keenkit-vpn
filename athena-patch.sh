@@ -24,7 +24,7 @@
 
 set -u
 
-PATCH_VERSION="0.0.5"
+PATCH_VERSION="0.0.6"
 TESTED_KEENKIT="2.9.5"
 
 # ATHENA_ROOT — только для тестов, на роутере пусто.
@@ -164,10 +164,8 @@ EOF
           echo ""
           exit 0
         fi
-        if [ "$athena_num" = "00" ]; then
-          main_menu
-          return
-        fi
+        # 00 — назад в главное меню (цикл main_menu в KeenKit 2.9.x и 2.10.x)
+        [ "$athena_num" != "00" ] || return 1
         if echo "$athena_num" | grep -qE '^[0-9]+$' && [ "$athena_num" -ge 1 ] && [ "$athena_num" -le "$athena_count" ]; then
           break
         fi
