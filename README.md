@@ -60,7 +60,7 @@ keenkit --vpn-help       справка
 Пример `keenkit --check`:
 
 ```
-keenkit-vpn 0.0.10
+keenkit-vpn 0.0.11
 Прошивки (Афина): https://osvault.project-athens.com
 KeenBOOT (Стас): https://spatiumstas.github.io/KeenKit
 KeenKit: 2.9.5 OK
@@ -102,7 +102,7 @@ nwg0 (y.y.y.y): KeenBOOT OK, прошивки OK
 
 ## Совместимость
 
-Лаунчер опирается на внутренности KeenKit: `ota_path="/files/keenboot/..."` и формат `KeenKit.conf`. `keenkit --check` проверяет оба маркера. Проверенные версии KeenKit: 2.9.1–2.9.5, 2.10.1.
+Лаунчер опирается на внутренности KeenKit: `ota_path="/files/keenboot/..."` и формат `KeenKit.conf`. `keenkit --check` проверяет оба маркера. Проверенные версии KeenKit: 2.9.1–2.9.5, 2.10, 2.10.1.
 
 Ограничение: DNS резолвится через роутер, а не через туннель.
 

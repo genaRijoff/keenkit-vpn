@@ -24,6 +24,9 @@ jobs:
           - version: "2.9.5"
             commit: c9cd6b66327b03afebabfd15541fdd7337722311
             sha256: 6e96bbcf0d2df11d0e4212f5e3ba1660549c8056c8e8008b09a6cf409e075ada
+          - version: "2.10"
+            commit: ff278b307aabc3597a5821ae71f5481578215c14
+            sha256: e3ec6fced34e8485038440125ef5a87934261f91be0e1d69cef47cf9b7d617b8
           - version: "2.10.1"
             commit: 1dff3af3e835845efaca04bc58751560ddada1da
             sha256: a033980bd03a8088b684919940074515ad070af20c7d2fa7d6332c493d621932

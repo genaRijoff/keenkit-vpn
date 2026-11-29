@@ -24,8 +24,8 @@
 #   ATHENA — on/off: возвращать п.9 после обновления KeenKit (меняется через keenkit --athena)
 
 # keenkit-vpn-launcher
-VERSION="0.0.10"
-KK_TESTED="2.9.1 2.9.2 2.9.3 2.9.4 2.9.5 2.10.1"
+VERSION="0.0.11"
+KK_TESTED="2.9.1 2.9.2 2.9.3 2.9.4 2.9.5 2.10 2.10.1"
 
 set -u
 
